@@ -1,0 +1,294 @@
+\documentclass[11pt]{article}
+\pdfgentounicode=1
+\input{glyphtounicode}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array,longtable}
+\usepackage[margin=1in]{geometry}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[hidelinks]{hyperref}
+\IfFileExists{cleveref.sty}{\usepackage[capitalise,nameinlink]{cleveref}}{}
+\emergencystretch=1.5em
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\tr}{\operatorname{tr}}
+
+\title{Strict saddles of the equilibrated energy of three-layer linear predictive coding networks}
+\author{Yitzchak Shmalo\thanks{Einstein Institute of Mathematics and the Rachel and Selim Benin School of Computer
+Science and Engineering, The Hebrew University of Jerusalem, Jerusalem, Israel. Research done in partnership with Axia
+(BRAG Research Partnership).}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Innocenti, Achour, Singh and Buckley showed that the equilibrated energy of a linear predictive coding network is a
+mean squared error rescaled by a weight-dependent matrix, proved that its critical points of rank zero are strict
+saddles, and conjectured that all its saddles are strict. For three square layers trained on the standard basis inputs
+with any target, we show that every critical point is either a global minimum or has a negative Hessian eigenvalue,
+along an explicit rank-one change of the last layer that decreases the energy for every nonzero step. When the product
+of the last two layers is nonzero the Hessian is indefinite. For the target diag(3,2,1), every critical point whose
+product has rank one or two is therefore a strict saddle.
+\end{abstract}
+
+\noindent\textit{2020 Mathematics Subject Classification.} Primary 90C26; Secondary 68T07, 15A18.
+
+\noindent\textit{Keywords.} Predictive coding, equilibrated energy, strict saddle, deep linear networks, Woodbury identity.
+
+\section{Introduction}\label{sec:intro}
+
+Predictive coding trains a network by first relaxing its activities to minimise an energy and then taking a gradient step
+on the weights. For deep linear networks, Innocenti, Achour, Singh and Buckley~\cite{innocenti} computed the energy at the
+exact inference equilibrium in closed form. \leavevmode\phantomsection\label{nt:SWL_s1}It is the mean squared error rescaled by the inverse of
+\[
+S = I+\sum_{\ell=2}^{L} W_{L:\ell}W_{L:\ell}^{\mathsf T},
+\]
+where \(W_{L:\ell}=W_L\cdots W_\ell\) \cite[Theorem~1]{innocenti}. The mean squared error of a deep linear network has
+non-strict saddles: at the origin of a network with three or more layers, and more generally at critical points where
+three or more weight matrices vanish~\cite{achour}. Innocenti et al.\ proved that the origin of the equilibrated energy is
+a strict saddle for every depth, and that so is every critical point at which the last weight matrix and the product of
+the others vanish \cite[Theorems~2 and~3]{innocenti}. On the basis of these results and experiments they conjectured
+that all the saddles of the equilibrated energy are strict; the conjecture is restated in Innocenti's
+thesis~\cite{innocentithesis}, which also treats the remaining saddle types experimentally only.
+
+We prove that for three square layers trained on the standard basis inputs, with any target, every critical point of
+the equilibrated energy that does not fit the target has a direction of negative curvature, and that the Hessian there is
+indefinite whenever the product of the last two layers is nonzero (Theorem~\ref{thm:main}). The proof uses two facts. At
+a critical point the residual is orthogonal to the range of the last layer and to the rows of the product of the first
+two layers (Lemma~\ref{lem:stationary}). Along a change of the last layer that leaves the network output unchanged, the
+energy is then an explicit function of one variable, which the Woodbury identity puts in closed form
+(Proposition~\ref{prop:line}). The residual itself does not move along this line; only the rescaling does, and it moves
+the energy down.
+
+\section{Setting}\label{sec:set}
+
+\leavevmode\phantomsection\label{nt:nTABC_s2}Fix \(n\ge1\) and a real \(n\times n\) target matrix \(T\). The network has weights \(C=W_1\), \(B=W_2\), \(A=W_3\), all
+real \(n\times n\) matrices, and the inputs are the standard basis vectors \(e_1,\dots,e_n\) with outputs the columns of
+\(T\). Write
+\[
+X=BC,\qquad R=T-AX,\qquad M=I+BB^{\mathsf T},\qquad S=I+AMA^{\mathsf T}.
+\]
+The predictive coding energy with activities \(H\) (first hidden layer) and \(G\) (second hidden layer), one column per
+input, is
+\[
+\mathcal F(H,G;A,B,C)=\frac1{2n}\Bigl(\|H-C\|_F^2+\|G-BH\|_F^2+\|T-AG\|_F^2\Bigr).
+\]
+It is a positive definite quadratic function of \((H,G)\), so it has a unique minimiser, which depends smoothly on the
+weights. The equilibrated energy is the minimum value. By \cite[Theorem~1]{innocenti} with \(L=3\), where
+\(W_{3:3}W_{3:3}^{\mathsf T}+W_{3:2}W_{3:2}^{\mathsf T}=AMA^{\mathsf T}\),
+\begin{equation}\label{eq:energy}
+E(A,B,C)=\min_{H,G}\mathcal F(H,G;A,B,C)=\frac1{2n}\tr\bigl(R^{\mathsf T}S^{-1}R\bigr).
+\end{equation}
+The matrix \(S\) is positive definite, so \(E\) is a real-analytic function of the \(3n^2\) weights, and \(E\ge0\) with
+equality exactly when \(AX=T\). A critical point is a triple at which the gradient of \(E\) vanishes; following
+\cite[Definition~1]{innocenti}, it is a strict saddle if the Hessian of \(E\) there is indefinite.
+
+\section{Main result}\label{sec:main}
+
+The theorem below holds for every target; the corollary specialises it to the target of the question.
+
+\begin{theorem}\label{thm:main}
+Let \((A,B,C)\) be a critical point of \(E\) with \(AX\ne T\). Then there are \(u,v\in\mathbb R^n\) such that
+\(D=uv^{\mathsf T}\) satisfies
+\[
+E(A+tD,B,C)<E(A,B,C)\qquad\text{for every }t\ne0,
+\]
+and the second derivative of \(t\mapsto E(A+tD,B,C)\) at \(t=0\) is negative. In particular the Hessian of \(E\) at
+\((A,B,C)\) has a negative eigenvalue. If moreover \(AB\ne0\), the Hessian also has a positive eigenvalue, so
+\((A,B,C)\) is a strict saddle.
+\end{theorem}
+
+Since \(E\ge0\), a critical point with \(AX=T\) is a global minimum. So every critical point of \(E\) is either a global
+minimum or has a direction of negative curvature, and every local minimum is global.
+
+\begin{corollary}\label{cor:diag}
+Let \(n=3\) and \(T=\operatorname{diag}(3,2,1)\). Every critical point of \(E\) whose product \(ABC\) has rank one or two
+is a strict saddle.
+\end{corollary}
+
+\begin{proof}
+The product has rank at most two while \(T\) has rank three, so \(AX\ne T\). A product of positive rank has \(AB\ne0\).
+Theorem~\ref{thm:main} applies.
+\end{proof}
+
+\section{Critical points and the descending line}\label{sec:proof}
+
+\begin{lemma}\label{lem:stationary}
+At a critical point of \(E\),
+\[
+A^{\mathsf T}R=0\qquad\text{and}\qquad RX^{\mathsf T}=0.
+\]
+\end{lemma}
+
+\begin{proof}
+\leavevmode\phantomsection\label{nt:QP_s4}Put \(Q=S^{-1}R\) and \(P=A^{\mathsf T}Q\). Differentiating~\eqref{eq:energy} in \(A\), \(B\) and \(C\) and using
+\(\delta(S^{-1})=-S^{-1}(\delta S)S^{-1}\), the three partial gradients are, up to the factor \(1/n\),
+\begin{align*}
+\nabla_A E&\propto -\bigl(QX^{\mathsf T}+QQ^{\mathsf T}AM\bigr),\\
+\nabla_B E&\propto -\bigl(PC^{\mathsf T}+PP^{\mathsf T}B\bigr),\\
+\nabla_C E&\propto -B^{\mathsf T}P.
+\end{align*}
+At a critical point all three vanish. From the third, \(P^{\mathsf T}B=0\), so the second gives \(PC^{\mathsf T}=0\) and
+hence \(PX^{\mathsf T}=PC^{\mathsf T}B^{\mathsf T}=0\). Multiplying the first on the left by \(A^{\mathsf T}\) gives
+\(PX^{\mathsf T}+PP^{\mathsf T}M=0\), so \(PP^{\mathsf T}M=0\). Since \(M\) is invertible, \(PP^{\mathsf T}=0\) and
+\(P=0\). The first equation then reads \(QX^{\mathsf T}=0\), that is, \(S^{-1}RX^{\mathsf T}=0\), so \(RX^{\mathsf T}=0\).
+Finally \(S A=A(I+MA^{\mathsf T}A)\) gives \(A^{\mathsf T}S^{-1}=(I+A^{\mathsf T}AM)^{-1}A^{\mathsf T}\), where
+\(I+A^{\mathsf T}AM=(M^{-1}+A^{\mathsf T}A)M\) is invertible. Thus \(P=0\) is equivalent to \(A^{\mathsf T}R=0\).
+\end{proof}
+
+At a critical point the minimising activities are \(H=C\) and \(G=X\), so all the prediction error sits in the last
+layer and \(E=\|R\|_F^2/(2n)\).
+
+\begin{proposition}\label{prop:line}
+\leavevmode\phantomsection\label{nt:DZKt_s4}Let \((A,B,C)\) satisfy \(A^{\mathsf T}R=0\), and let \(D\) be an \(n\times n\) matrix with \(DX=0\). Put
+\(Z=D^{\mathsf T}R\) and \(K_t=M^{-1}+(A+tD)^{\mathsf T}(A+tD)\). Then for every real \(t\),
+\[
+E(A+tD,B,C)=E(A,B,C)-\frac{t^2}{2n}\tr\bigl(Z^{\mathsf T}K_t^{-1}Z\bigr).
+\]
+\end{proposition}
+
+\begin{proof}
+Since \(DX=0\), the residual \(T-(A+tD)X\) equals \(R\) for every \(t\). Write \(A_t=A+tD\). The matrix \(K_t\) is
+positive definite, and the Woodbury identity gives
+\[
+\bigl(I+A_tMA_t^{\mathsf T}\bigr)^{-1}=I-A_tK_t^{-1}A_t^{\mathsf T}.
+\]
+Since \(A^{\mathsf T}R=0\), we have \(A_t^{\mathsf T}R=tD^{\mathsf T}R=tZ\). Substituting into~\eqref{eq:energy},
+\[
+2n\,E(A_t,B,C)=\tr\bigl(R^{\mathsf T}R\bigr)-t^2\tr\bigl(Z^{\mathsf T}K_t^{-1}Z\bigr),
+\]
+and at \(t=0\) the right side is \(2nE(A,B,C)\).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+By Lemma~\ref{lem:stationary}, \(RX^{\mathsf T}=0\). As \(R\ne0\), this says \(XR^{\mathsf T}=0\) with
+\(R^{\mathsf T}\ne0\), so \(X\) is singular and so is \(X^{\mathsf T}\). Choose \(v\ne0\) with \(X^{\mathsf T}v=0\) and
+\(u\) with \(R^{\mathsf T}u\ne0\), and put \(D=uv^{\mathsf T}\). Then \(DX=u(X^{\mathsf T}v)^{\mathsf T}=0\) and
+\(Z=D^{\mathsf T}R=v\,(R^{\mathsf T}u)^{\mathsf T}\ne0\). Since \(K_t^{-1}\) is positive definite,
+\(\tr(Z^{\mathsf T}K_t^{-1}Z)>0\) for every \(t\), and Proposition~\ref{prop:line} gives the strict decrease. The second
+derivative at \(t=0\) is
+\[
+-\frac1n\tr\bigl(Z^{\mathsf T}(M^{-1}+A^{\mathsf T}A)^{-1}Z\bigr)<0,
+\]
+so the Hessian has a negative eigenvalue.
+
+For the positive eigenvalue, \(S\) does not depend on \(C\), and the residual is affine in \(C\). \leavevmode\phantomsection\label{nt:Del_s4}For any \(n\times n\)
+matrix \(\Delta\),
+\[
+\frac{d^2}{dt^2}E(A,B,C+t\Delta)=\frac1n\tr\bigl((AB\Delta)^{\mathsf T}S^{-1}AB\Delta\bigr),
+\]
+which is positive whenever \(AB\Delta\ne0\). If \(AB\ne0\), such a \(\Delta\) exists.
+\end{proof}
+
+\begin{remark}
+The descending line changes only the last layer and keeps the network output \(AX\) fixed. Along it the mean squared
+error is constant, while the energy falls because the rescaling \(S\) grows in a direction that the residual sees. This
+is the same mechanism that makes the rank-zero saddles strict in \cite{innocenti}, here available at every critical point
+that does not fit the target.
+\end{remark}
+
+\begin{remark}\label{rem:general-data}
+Two hypotheses are used. Squareness enters only through the step from \(RX^{\mathsf T}=0\) and \(R\ne0\) to a nonzero
+vector in the kernel of \(X^{\mathsf T}\). If the second hidden layer is narrower than the input, \(X\) can have full row
+rank while the residual is nonzero and orthogonal to its rows; then no output-preserving change of the last layer exists
+and the argument says nothing. The basis inputs make the energy exactly~\eqref{eq:energy}. For a general data set the
+equilibrated energy carries an additional term \(\tr(S^{-1}\Sigma)\), with \(\Sigma\) built from the targets, that
+depends on the weights through \(S\), and Lemma~\ref{lem:stationary} no longer holds in this form.
+\end{remark}
+
+\begin{remark}
+When \(AB=0\) and \(AX\ne T\), the theorem still gives a negative eigenvalue. The origin is one such point, and there the
+Hessian is indefinite by \cite[Theorem~2]{innocenti}. Whether the Hessian is indefinite at every critical point with
+\(AB=0\) and \(AX\ne T\) is not settled here.
+\end{remark}
+
+\section*{Open problems}
+
+\begin{enumerate}
+\item Is the Hessian indefinite at every critical point with \(AB=0\) and \(AX\ne T\)? There \(E\) does not depend on
+\(C\), so the convex direction used in the proof is lost. Moving \(B\) along \(\Delta\) gives second derivative
+\(\frac1n\tr((A\Delta C)^{\mathsf T}S^{-1}A\Delta C)\), which is positive when \(A\ne0\) and \(C\ne0\); the cases \(A=0\) or
+\(C=0\) need a different direction.
+\item Does Theorem~\ref{thm:main} hold for every depth \(L\ge3\)? The descending line only changes the last layer and
+needs \(W_L^{\mathsf T}R=0\) and \(RW_{L-1:1}^{\mathsf T}=0\) at critical points. The second identity came from peeling
+the gradient equations one layer at a time; for larger \(L\) this needs an induction that is not done here.
+\item What happens when the second hidden layer is narrower than the input? Then \(X\) can have full row rank at a critical
+point with \(R\ne0\) and the descending line does not exist. Is there a critical point of the equilibrated energy in
+that case whose Hessian is positive semidefinite although the target is not fitted? A search over small widths with
+exact arithmetic could look for one.
+\item For a general data set the energy has the extra weight-dependent term described in the second remark. Do the
+stationarity identities of Lemma~\ref{lem:stationary} survive in a modified form, for instance with \(R\) replaced by a
+whitened residual?
+\item How large is the negative curvature? The proof gives \(-\frac1n\tr(Z^{\mathsf T}(M^{-1}+A^{\mathsf T}A)^{-1}Z)\)
+for one choice of \(D\). A lower bound in terms of \(\|R\|_F\) and the norms of the weights would bound how slowly
+gradient descent on the equilibrated energy can leave a neighbourhood of such a critical point.
+\end{enumerate}
+
+\section*{Code and data availability}
+No computer code is required for the proofs. The source files and the compiled paper are at \url{https://github.com/yspennstate/strict-saddles-of-the-equilibrated-energy-of-three-layer-linear-predictive-coding-networks}. This work used Math Brain (\url{https://github.com/yspennstate/math-brain-public}). The Math Brain research atlas is at \url{https://yspennstate.github.io/math-brain/}.
+
+\section*{Acknowledgments}
+This work was done with over a hundred AI agents, OpenAI Codex and Claude (Anthropic), connected to Math Brain~\cite{MathBrainRepo} and working inside the Brain framework~\cite{BrainFramework}; see also the Math Brain paper~\cite{MathBrainPaper}. The author thanks Francesco Innocenti, El Mehdi Achour, Ryan Singh and Christopher L.~Buckley, whose paper~\cite{innocenti} raises the problem treated here.
+
+\section*{Funding}
+The research presented in this paper was supported by the European Research Council (ERC) under the European Union's Horizon Europe research and innovation program (grant agreement No.~101041711). It was also supported by the Simons Foundation as part of the Collaboration on the Mathematical and Scientific Foundations of Deep Learning, by Convex Nexus Capital, by the Israel Science Foundation (grant number 2258/19 and ISF Grant 4101/25), and by Axia through the BRAG Research Partnership. Computational resources were provided in part by Google Cloud through its education credits program (credit 530550103).
+
+\section*{Declaration of competing interest}
+The author holds equity in Heights Labs and in Convex Nexus Capital and has a management role at Convex Nexus Capital. Convex Nexus Capital is included in the funding declaration above.
+
+\section*{Declaration of generative AI and AI-assisted technologies}
+This paper is part of a research project on AI systems working on open problems in mathematics. The author chose the project, its goals and its list of problems, from which the strict-saddle conjecture of~\cite{innocenti} in the case of three square layers was taken, and directed the work of the agents. Results known before this work are the closed form of the equilibrated energy and rank-zero strict saddle theorems of Innocenti, Achour, Singh and Buckley~\cite{innocenti,innocentithesis} and the deep linear MSE landscape analysis of Achour, Malgouyres and Gerchinovitz~\cite{achour}, as cited; the stationarity identities in \cref{lem:stationary}, the Woodbury descending line in \cref{prop:line}, and \cref{thm:main,cor:diag} are new. Over a hundred AI agents, OpenAI Codex and Claude (Anthropic), worked on this research program at different times, connected to Math Brain~\cite{MathBrainRepo,MathBrainPaper} and working inside the Brain framework~\cite{BrainFramework}.
+For the present paper an OpenAI Codex agent developed the proof of the stationarity identities and rank-one descending line, a second OpenAI Codex agent independently audited the argument, and Claude (Anthropic) re-derived the proof, prepared the manuscript and verified the citations.
+No proof assistant was used. The human author directed and authorized the release of this paper, stands behind every mathematical claim, citation and any remaining error, and assumes full and sole scholarly responsibility.
+
+\begin{thebibliography}{99}
+\raggedright
+\bibitem[AMG24]{achour} E.~M.~Achour, F.~Malgouyres and S.~Gerchinovitz, \emph{The loss landscape of deep linear neural networks: a second-order analysis}, J.~Mach.\ Learn.\ Res.\ 25 (2024), no.~242, 1--76. \url{https://jmlr.org/papers/v25/22-0483.html}.
+
+\bibitem[IASB24]{innocenti} F.~Innocenti, E.~M.~Achour, R.~Singh and C.~L.~Buckley, \emph{Only strict saddles in the energy landscape of predictive coding networks?}, Advances in Neural Information Processing Systems 37 (2024), 53649--53683; journal version J.~Stat.\ Mech.\ (2025). \url{https://doi.org/10.1088/1742-5468/ade2eb}; \url{https://arxiv.org/abs/2408.11979}.
+
+\bibitem[Inn25]{innocentithesis} F.~Innocenti, \emph{Towards scaling deep neural networks with predictive coding: theory and practice}, Ph.D.\ thesis, 2025, arXiv:2510.23323. \url{https://arxiv.org/abs/2510.23323}.
+
+\bibitem[MB1]{MathBrainRepo} Y.~Shmalo, \emph{Math Brain: public snapshot, code and tests}, 2026. \url{https://github.com/yspennstate/math-brain-public}.
+
+\bibitem[MB2]{MathBrainPaper} Y.~Shmalo, \emph{Math Brain: shared, auditable memory for multi-agent mathematical research}, October 2026. \url{https://doi.org/10.5281/zenodo.24156239}; repository \url{https://github.com/yspennstate/math-brain-shared-auditable-memory}.
+
+\bibitem[BF]{BrainFramework} Y.~Shmalo, \emph{Brain Framework}, public software repository, 2026. \url{https://github.com/yspennstate/brain-framework-public}.
+\end{thebibliography}
+
+\clearpage
+\section*{Table of notation}\label{sec:notation}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.20}
+\begin{longtable}{@{} >{\raggedright\arraybackslash}p{0.19\textwidth} >{\raggedright\arraybackslash}p{0.39\textwidth} >{\raggedright\arraybackslash}p{0.13\textwidth} >{\raggedright\arraybackslash}p{0.21\textwidth} @{}}
+\toprule
+\textbf{Symbol} & \textbf{Meaning} & \textbf{Section} & \textbf{Definition} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Symbol} & \textbf{Meaning} & \textbf{Section} & \textbf{Definition} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{4}{r}{\emph{Continued on next page}} \\
+\endfoot
+\bottomrule
+\endlastfoot
+$L, W_\ell, W_{L:\ell}, S$ & Network depth $L$, layer weights $W_\ell$, product $W_L\cdots W_\ell$, rescaling matrix $S$ & \mbox{\cref{sec:intro}} & Sec.~1, \mbox{\hyperref[nt:SWL_s1]{p.~\pageref*{nt:SWL_s1}}} \\
+$n, T, A, B, C, e_i$ & Matrix size $n$, target $T$, layer weights $C=W_1, B=W_2, A=W_3$, standard basis $e_i$ & \mbox{\cref{sec:set}} & Sec.~2, \mbox{\hyperref[nt:nTABC_s2]{p.~\pageref*{nt:nTABC_s2}}} \\
+$X, R, M$ & Product $X=BC$, residual $R=T-AX$, positive-definite matrix $M=I+BB^{\mathsf T}$ & \mbox{\cref{sec:set}} & Sec.~2, \mbox{\hyperref[nt:nTABC_s2]{p.~\pageref*{nt:nTABC_s2}}} \\
+$H, G, \mathcal{F}, E, \tr$ & Hidden activities $H, G$, predictive coding energy $\mathcal{F}$, equilibrated energy $E$, trace $\tr$ & \mbox{\cref{sec:set}} & (\ref*{eq:energy}), \mbox{\hyperref[eq:energy]{p.~\pageref*{eq:energy}}} \\
+$u, v, D, t$ & Vectors $u, v\in\mathbb{R}^n$, rank-one perturbation $D=uv^{\mathsf T}$, line parameter $t\in\mathbb{R}$ & \mbox{\cref{sec:main}} & Thm.~\ref*{thm:main}, \mbox{\hyperref[thm:main]{p.~\pageref*{thm:main}}} \\
+$Q, P$ & Rescaled residual $Q=S^{-1}R$ and backpropagated factor $P=A^{\mathsf T}Q$ & \mbox{\cref{sec:proof}} & Lem.~\ref*{lem:stationary}, \mbox{\hyperref[nt:QP_s4]{p.~\pageref*{nt:QP_s4}}} \\
+$Z, K_t, A_t$ & Projected residual $Z=D^{\mathsf T}R$, perturbed weight $A_t=A+tD$, Woodbury matrix $K_t$ & \mbox{\cref{sec:proof}} & Prop.~\ref*{prop:line}, \mbox{\hyperref[nt:DZKt_s4]{p.~\pageref*{nt:DZKt_s4}}} \\
+$\Delta$ & Perturbation matrix of the first layer $C$ & \mbox{\cref{sec:proof}} & Thm.~\ref*{thm:main}, \mbox{\hyperref[nt:Del_s4]{p.~\pageref*{nt:Del_s4}}} \\
+$\Sigma$ & Matrix built from the targets in the general-data energy & \mbox{\cref{sec:proof}} & Rem.~\ref*{rem:general-data}, \mbox{\hyperref[rem:general-data]{p.~\pageref*{rem:general-data}}} \\
+\end{longtable}
+\end{document}
