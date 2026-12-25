@@ -88,7 +88,7 @@ E(A,B,C)=\min_{H,G}\mathcal F(H,G;A,B,C)=\frac1{2n}\tr\bigl(R^{\mathsf T}S^{-1}R
 \end{equation}
 The matrix \(S\) is positive definite, so \(E\) is a real-analytic function of the \(3n^2\) weights, and \(E\ge0\) with
 equality exactly when \(AX=T\). A critical point is a triple at which the gradient of \(E\) vanishes; following
-\cite[Definition~1]{innocenti}, it is a strict saddle if the Hessian of \(E\) there is indefinite.
+\cite[Definition~1]{innocenti}, it is a strict saddle if the Hessian of \(E\) there has a negative eigenvalue.
 
 \section{Main result}\label{sec:main}
 
@@ -101,8 +101,8 @@ Let \((A,B,C)\) be a critical point of \(E\) with \(AX\ne T\). Then there are \(
 E(A+tD,B,C)<E(A,B,C)\qquad\text{for every }t\ne0,
 \]
 and the second derivative of \(t\mapsto E(A+tD,B,C)\) at \(t=0\) is negative. In particular the Hessian of \(E\) at
-\((A,B,C)\) has a negative eigenvalue. If moreover \(AB\ne0\), the Hessian also has a positive eigenvalue, so
-\((A,B,C)\) is a strict saddle.
+\((A,B,C)\) has a negative eigenvalue, so \((A,B,C)\) is a strict saddle. If moreover \(AB\ne0\), the Hessian also has a
+positive eigenvalue.
 \end{theorem}
 
 Since \(E\ge0\), a critical point with \(AX=T\) is a global minimum. So every critical point of \(E\) is either a global
@@ -204,16 +204,17 @@ depends on the weights through \(S\), and Lemma~\ref{lem:stationary} no longer h
 \end{remark}
 
 \begin{remark}
-When \(AB=0\) and \(AX\ne T\), the theorem still gives a negative eigenvalue. The origin is one such point, and there the
-Hessian is indefinite by \cite[Theorem~2]{innocenti}. Whether the Hessian is indefinite at every critical point with
-\(AB=0\) and \(AX\ne T\) is not settled here.
+When \(AB=0\) and \(AX\ne T\), the theorem still gives a negative eigenvalue. The Hessian need not have a positive one.
+At the origin its quadratic form in a direction whose last-layer part is \(D\) equals \(-\frac1n\|D^{\mathsf T}T\|_F^2\),
+so there it is negative semidefinite; the strictness of the origin is \cite[Theorem~2]{innocenti}.
 \end{remark}
 
 \section*{Open problems}
 
 \begin{enumerate}
-\item Is the Hessian indefinite at every critical point with \(AB=0\) and \(AX\ne T\)? There \(E\) does not depend on
-\(C\), so the convex direction used in the proof is lost. Moving \(B\) along \(\Delta\) gives second derivative
+\item At which critical points with \(AB=0\) and \(AX\ne T\) is the Hessian indefinite? Not at all of them: at the origin
+it is negative semidefinite. At such a point \(E\) does not depend on \(C\), so the convex direction used in the proof is
+lost. Moving \(B\) along \(\Delta\) gives second derivative
 \(\frac1n\tr((A\Delta C)^{\mathsf T}S^{-1}A\Delta C)\), which is positive when \(A\ne0\) and \(C\ne0\); the cases \(A=0\) or
 \(C=0\) need a different direction.
 \item Does Theorem~\ref{thm:main} hold for every depth \(L\ge3\)? The descending line only changes the last layer and
@@ -241,7 +242,7 @@ This work was done with over a hundred AI agents, OpenAI Codex and Claude (Anthr
 The research presented in this paper was supported by the European Research Council (ERC) under the European Union's Horizon Europe research and innovation program (grant agreement No.~101041711). It was also supported by the Simons Foundation as part of the Collaboration on the Mathematical and Scientific Foundations of Deep Learning, by Convex Nexus Capital, by the Israel Science Foundation (grant number 2258/19 and ISF Grant 4101/25), and by Axia through the BRAG Research Partnership. Computational resources were provided in part by Google Cloud through its education credits program (credit 530550103).
 
 \section*{Declaration of competing interest}
-The author holds equity in Heights Labs and in Convex Nexus Capital and has a management role at Convex Nexus Capital. Convex Nexus Capital is included in the funding declaration above.
+The author holds equity in Convex Nexus Capital and has a management role there. Convex Nexus Capital is included in the funding declaration above.
 
 \section*{Declaration of generative AI and AI-assisted technologies}
 This paper is part of a research project on AI systems working on open problems in mathematics. The author chose the project, its goals and its list of problems, from which the strict-saddle conjecture of~\cite{innocenti} in the case of three square layers was taken, and directed the work of the agents. Results known before this work are the closed form of the equilibrated energy and rank-zero strict saddle theorems of Innocenti, Achour, Singh and Buckley~\cite{innocenti,innocentithesis} and the deep linear MSE landscape analysis of Achour, Malgouyres and Gerchinovitz~\cite{achour}, as cited; the stationarity identities in \cref{lem:stationary}, the Woodbury descending line in \cref{prop:line}, and \cref{thm:main,cor:diag} are new. Over a hundred AI agents, OpenAI Codex and Claude (Anthropic), worked on this research program at different times, connected to Math Brain~\cite{MathBrainRepo,MathBrainPaper} and working inside the Brain framework~\cite{BrainFramework}.
